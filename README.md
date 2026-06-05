@@ -146,6 +146,12 @@ clockify-wizard list-tasks
 
 # Filter tasks by project
 clockify-wizard list-tasks --project "My Project"
+
+# Audit Jira sprint issues against Clockify task mirrors
+clockify-wizard mirror-audit --jira-project CAM --clockify-project "My Project"
+
+# Create missing Clockify task mirrors using "JIRA-123 Jira summary"
+clockify-wizard mirror-audit --jira-project CAM --clockify-project "My Project" --create-missing
 ```
 
 ### Reports and Analytics
@@ -173,6 +179,7 @@ clockify-wizard reports --period month --group-by project --export monthly.csv
 | `week` | Show weekly time summary | `wk` |
 | `create-task` | Create task from Jira ticket | `task` |
 | `list-tasks` | List tasks from projects | `tasks`, `ls` |
+| `mirror-audit` | Audit Jira sprint issues against Clockify task mirrors and optionally create missing mirrors | `mirrors` |
 | `reports` | Generate detailed reports | `report` |
 | `status` | Show current status and config | `info` |
 

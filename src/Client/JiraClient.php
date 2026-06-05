@@ -95,6 +95,67 @@ class JiraClient
         }
     }
 
+    public function getActiveSprint(string $projectKey): ?array
+    {
+        try {
+            $response = $this->httpClient->get($this->baseUrl . '/rest/agile/1.0/board', [
+                'query' => [
+                    'projectKeyOrId' => $projectKey,
+                    'type' => 'scrum',
+                    'maxResults' => 50,
+                ],
+            ]);
+
+            $boards = json_decode($response->getBody()->getContents(), true);
+            foreach (($boards['values'] ?? []) as $board) {
+                $response = $this->httpClient->get($this->baseUrl . "/rest/agile/1.0/board/{$board['id']}/sprint", [
+                    'query' => [
+                        'state' => 'active',
+                        'maxResults' => 50,
+                    ],
+                ]);
+
+                $sprints = json_decode($response->getBody()->getContents(), true);
+                if (!empty($sprints['values'])) {
+                    return $sprints['values'][0];
+                }
+            }
+
+            return null;
+        } catch (GuzzleException $e) {
+            throw new RuntimeException("Failed to get active sprint for {$projectKey}: " . $e->getMessage());
+        }
+    }
+
+    public function getSprintIssues(int $sprintId): array
+    {
+        try {
+            $issues = [];
+            $startAt = 0;
+            $maxResults = 100;
+
+            do {
+                $response = $this->httpClient->get($this->baseUrl . "/rest/agile/1.0/sprint/{$sprintId}/issue", [
+                    'query' => [
+                        'startAt' => $startAt,
+                        'maxResults' => $maxResults,
+                        'fields' => 'summary,status,issuetype',
+                    ],
+                ]);
+
+                $data = json_decode($response->getBody()->getContents(), true);
+                $pageIssues = $data['issues'] ?? [];
+                $issues = array_merge($issues, $pageIssues);
+                $startAt += count($pageIssues);
+                $total = $data['total'] ?? $startAt;
+            } while (count($pageIssues) > 0 && $startAt < $total);
+
+            return $issues;
+        } catch (GuzzleException $e) {
+            throw new RuntimeException("Failed to get sprint issues for sprint {$sprintId}: " . $e->getMessage());
+        }
+    }
+
     public function getRecentIssues(int $maxResults = 20): array
     {
         $jql = 'assignee = currentUser() AND updated >= -7d ORDER BY updated DESC';

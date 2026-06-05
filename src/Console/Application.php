@@ -8,6 +8,7 @@ use MiLopez\ClockifyWizard\Commands\ConfigureCommand;
 use MiLopez\ClockifyWizard\Commands\CreateTaskCommand;
 use MiLopez\ClockifyWizard\Commands\ListTasksCommand;
 use MiLopez\ClockifyWizard\Commands\LogTimeCommand;
+use MiLopez\ClockifyWizard\Commands\MirrorAuditCommand;
 use MiLopez\ClockifyWizard\Commands\ReportsCommand;
 use MiLopez\ClockifyWizard\Commands\StartCommand;
 use MiLopez\ClockifyWizard\Commands\StatusCommand;
@@ -32,6 +33,7 @@ class Application extends BaseApplication
             new StatusCommand(),
             new CreateTaskCommand(),
             new ListTasksCommand(),
+            new MirrorAuditCommand(),
             new TodayCommand(),
             new WeekCommand(),
             new ReportsCommand(),
